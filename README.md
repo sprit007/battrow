@@ -4,9 +4,7 @@
 
 BattRow is a lightweight native Windows utility that shows the battery percentages of supported wireless peripherals directly on the taskbar, next to the notification area. It has no separate main application window.
 
-<p align="center"><img src="assets/taskbar.png" width="550" alt="Enhanced preview of BattRow beside the Windows notification area, showing keyboard and mouse battery percentages"></p>
-
-<p align="center"><sub>Enhanced image based on a real Windows capture. <a href="assets/taskbar-original.png">Original capture</a></sub></p>
+<p align="center"><img src="assets/taskbar.png" width="550" alt="BattRow beside the Windows notification area, showing keyboard and mouse battery percentages"></p>
 
 <p align="center">v1.0.0 portable release candidate — Microsoft Defender review pending.</p>
 
@@ -33,7 +31,7 @@ Either device can be used independently. Unavailable devices are hidden automati
 
 Choose from ten themes by right-clicking the taskbar strip and selecting **Appearance**. BattRow remembers the last selected theme after restarting.
 
-<p align="center"><img src="assets/themes.png" width="820" alt="Illustrative preview of the ten BattRow themes: White, Mint Green, Arctic Blue, Electric Cyan, Rose Pink, Golden Amber, Lime, Frosted Mint, Cyberpunk, Northern Lights"></p>
+<p align="center"><img src="assets/themes.png" width="820" alt="BattRow themes: White, Mint Green, Arctic Blue, Electric Cyan, Rose Pink, Golden Amber, Lime, Frosted Mint, Cyberpunk, Northern Lights"></p>
 
 ## Run
 
@@ -78,10 +76,14 @@ The Pegasus percentage is estimated from reported voltage; it is not a calibrate
 
 For more information, see the [technical details and test instructions](docs/TECHNICAL.md), [security review](docs/SECURITY-AUDIT.md), and [source attribution](SOURCES.md).
 
-## License and credits
+## License
 
 GPL-3.0-only. See [LICENSE.txt](LICENSE.txt) and [SOURCES.md](SOURCES.md).
 
-Thanks to the maintainers and contributors of [Wireless-Device-Battery-Monitor](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) for the AULA protocol reference and placement inspiration, and to [Pegasus Control](https://github.com/sprit007/pegasus-control) for the Pegasus protocol and interpolation.
+## Acknowledgements
+
+Special thanks to [krisgfx9 and contributors](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) for the AULA battery protocol implementation and taskbar placement inspiration.
+
+BattRow also builds upon my earlier project, [Pegasus Control](https://github.com/sprit007/pegasus-control), for Kreo Pegasus Wireless battery monitoring.
 
 Independent project; not affiliated with Kreo, AULA or the upstream projects.
