@@ -1,0 +1,14 @@
+/build/
+/dist/
+.vs/
+*.obj
+*.pdb
+*.ilk
+*.exe
+*.res
+horizontal-status.txt
+receiver-probe.txt
+battery-check.txt
+*.pml
+*Security-Capture.csv
+*.zip
