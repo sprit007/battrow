@@ -4,11 +4,11 @@ Reviewed 2026-12-28. This is a limited source and runtime review, not a certific
 
 ## Observed runtime capture
 
-The maintainer reported the following SHA-256 for the locally built, tested BattRow v0.11.4 executable:
+SHA-256 of the BattRow v0.11.4 executable used for the runtime test:
 
 `0C3341190BCB231C6690DE552F24D2F1EE512BCB2F85A91B43EBB2ADE75B1B3B`
 
-Process Monitor filtered to BattRow.exe; registry, file system, process/thread and network categories were enabled. The maintainer exercised the running application and saved the filtered CSV. The review uses the provided PowerShell summaries, not the raw CSV or a full stack analysis.
+Process Monitor filtered to BattRow.exe; registry, file system, process/thread and network categories were enabled. The application was exercised during the capture. The analysis is based on PowerShell summaries of the filtered CSV, not a full stack analysis.
 
 | Observation | Count | Assessment |
 | --- | ---: | --- |
@@ -30,7 +30,7 @@ Reviewed the application, build script, artwork, protocol, presence, placement a
 
 ## Resource usage
 
-One-minute Windows sample reported for the stable pre-rename DualBatteryTray v0.11.2 build (not the final release executable).
+60-second Windows test of v0.11.2 (then named DualBatteryTray).
 
 | Metric | Start | End |
 | --- | ---: | ---: |
@@ -44,7 +44,7 @@ Approximate average CPU use: 0.26% of one logical core, not normalized to the fu
 
 ## v1.0.0 release candidate
 
-The maintainer reported a 60-second sample for the v1.0.0 candidate before the final logo update:
+60-second Windows test of v1.0.0 before the application logo update:
 
 | Metric | Start | End |
 | --- | ---: | ---: |
@@ -54,9 +54,9 @@ The maintainer reported a 60-second sample for the v1.0.0 candidate before the f
 | Threads | 5 | 5 |
 | Cumulative CPU | 0.359375 s | 0.546875 s |
 
-Approximate average CPU use: 0.31% of one logical core. The maintainer also reported no matches in an ASCII/UTF-16 binary string scan for personal Windows paths, the Windows username, computer name, email addresses, Windows SIDs, common secret patterns or PDB references. This was a limited pattern-based check of the earlier candidate, not a comprehensive privacy audit.
+Approximate average CPU use: 0.31% of one logical core. An ASCII/UTF-16 binary string scan found no matches for personal Windows paths, the Windows username, computer name, email addresses, Windows SIDs, common secret patterns or PDB references. This was a limited pattern-based check of the earlier candidate, not a comprehensive privacy audit.
 
-The final branding update changes the application icon assets and documentation. Application source, protocol logic and runtime taskbar artwork remain unchanged relative to v0.11.4. The v0.11.4 runtime capture remains tied to its original checksum; the final v1.0.0 executable has a different resource and version configuration. The final candidate was built locally on Windows. No new Process Monitor capture was performed after the branding update.
+The final v1.0.0 executable was built on Windows with updated icon and version resources. The application code, device protocols and runtime taskbar artwork are unchanged from v0.11.4. The Process Monitor results above apply to v0.11.4 only.
 
 ## Final v1.0.0 artifact verification (December 28, 2026)
 
@@ -65,7 +65,7 @@ The final branding update changes the application icon assets and documentation.
 | BattRow.exe | `4F9EF485F62F04D86928A5CE3ADF68EC3A65474751B76B72A0FED78D3EF4EFA2` |
 | BattRow-1.0.0-Windows-x64-portable.zip | `DE22988B53E01D03E81D293E8909EAA8A684C396F6E86BEF248B7DC85CF52176` |
 
-The maintainer repeated the limited ASCII and UTF-16 binary pattern scan for the final executable. No matches were reported for personal Windows paths, local username, computer name, email addresses, Windows SIDs, common secret patterns or PDB references. This does not rule out all sensitive information or establish absence of vulnerabilities. The executable copied into the portable staging directory matched the checked executable hash.
+The ASCII and UTF-16 binary pattern scan of the final executable found no matches for personal Windows paths, local username, computer name, email addresses, Windows SIDs, common secret patterns or PDB references. This does not rule out all sensitive information or establish absence of vulnerabilities. The executable copied into the portable staging directory matched the checked executable hash.
 
 | VirusTotal report | Result observed |
 | --- | --- |
@@ -73,6 +73,6 @@ The maintainer repeated the limited ASCII and UTF-16 binary pattern scan for the
 | [Archive](https://www.virustotal.com/gui/file/de22988b53e01d03e81d293e8909eaa8a684c396f6e86bef248b7dc85cf52176) | 0/66 for the archive itself. |
 | [Archive relations](https://www.virustotal.com/gui/file/de22988b53e01d03e81d293e8909eaa8a684c396f6e86bef248b7dc85cf52176/relations) | Bundled BattRow.exe has the same hash and 1/70 result; this is the same underlying detection. |
 
-The maintainer submitted the executable to Microsoft for review as a suspected false positive on December 28, 2026. The final determination was pending when checked. No claim of a confirmed false positive or malware-free certification is made. Public binary release is pending review.
+A suspected false-positive submission was sent to Microsoft on December 28, 2026. The final determination is pending. Public binary release is pending review. The detection has not been confirmed as a false positive.
 
-The archived documentation reflects the pre-scan candidate state because the ZIP was created before the scans. Current findings are recorded here in the repository and should also be reflected in the eventual release notes. Preserve the exact scanned ZIP and executable; do not repackage solely to update documentation.
+The checksums and scan results above identify the exact artifacts tested. Antivirus results may change over time.

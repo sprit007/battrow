@@ -1,56 +1,99 @@
-# BattRow — technical details
+# Technical documentation
 
-A lightweight Windows x64 horizontal taskbar battery monitor for **Kreo Pegasus Wireless** and **AULA F75**, with their physical USB 2.4 GHz receivers. No separate application window, GUI toolkit, telemetry, network access, Bluetooth, HID keyboard input monitoring, settings changes, background services or startup registration. The application only sends the two documented battery/status queries to selected vendor HID collections. No administrator access expected.
+BattRow uses native Win32 APIs, two independent battery polling workers and a Windows message loop. It has no separate main window, background service, network client, analytics or external GUI framework.
 
-The only display is the horizontal taskbar strip. The ten selected themes are White (default), Mint Green, Arctic Blue, Electric Cyan, Rose Pink, Golden Amber, Lime, Frosted Mint, Cyberpunk and Northern Lights. All use the approved outline icons, native Segoe UI font, dimensions and spacing. Mint Green retains the original battery-dependent amber (#FFCE63 at 21–40%) and red (#FF7979 at 20% or below) colors; the other themes use fixed colors. Right-click anywhere within the strip for Appearance, Refresh now and Exit. No notification-area icons are created or needed; no caret dragging or pinning. No registry edits or Explorer modifications. The strip uses the visible primary horizontal taskbar and its notification-area geometry, with UI Automation to find free space and to locate newer taskbars that omit a usable legacy tray rectangle. A geometry fallback can be used if the real legacy tray anchor is available but UIA is unavailable; verify the strip is not overlapping other controls. If no safe location is available, the strip is hidden and placement is retried. A hidden or genuinely fullscreen-covered taskbar hides the strip; merely opening the caret/Explorer flyout does not invalidate the accepted location. The primary display is now a layered child of the actual Explorer taskbar, so it uses the taskbar’s own window ordering. An ownerless layered popup is the alternative composition path, with actual hit-testing used to detect when Explorer covers an otherwise visible strip and retry the alternative. A confirmed location is retained during shell flyouts, but a stable change in notification-area width (for example a microphone icon appearing or disappearing) triggers a fresh placement. The old safe strip remains visible during the search. Legacy tray geometry is sampled every 250 ms and confirmed after 250 ms of stability. Rightward movement into newly released tray space is applied directly when the old strip was adjacent to the notification area. Other moves use asynchronous placement; UIA-only taskbars require two agreeing scans with a 750 ms rescan interval. A missing legacy anchor expires after 750 ms. Explorer retaining focus does not freeze geometry; actual visible, uncloaked overflow flyouts do. Geometry is checked every 250 ms; unchanged surfaces retain the original 750 ms promotion and repair cadence without repainting. Repositioning waits until an actual overflow flyout has closed; an occupied position is not used. The full strip has a near-invisible nonzero alpha floor to receive right-clicks between glyphs. The right-click menu has a temporary, activatable transparent menu owner and layout refresh is paused while the menu is open. The status file now reports attachment mode and actual hit-test results (0–3 sample points), measured/accepted tray anchor and overflow freeze state. These Windows-specific behaviors require target-PC testing.
+## Device communication
 
-A device appears only when it returns a valid battery reading. Two failed polls hide it, a missing or ambiguous receiver hides it at the next scan and a successful poll restores it. Either device can be used independently, and the entire strip disappears when both devices are absent. Battery protocol and receiver polling are unchanged, including the independent 2.5-second sleeping workers. No more frequent battery polling is introduced. The keyboard's status query retries once. The widget does not write hardware settings. If neither device is present or the strip is inaccessible, run `Start-Process .\build\BattRow.exe -ArgumentList '--exit' -Wait` to exit the running program. `--mint` or `--white` selects the corresponding theme, also when an instance is running. The selected theme is saved immediately in `%LOCALAPPDATA%\BattRow\theme.txt` using an atomic replacement. It survives exiting, restarting and extracting a new version. On the first launch after upgrading from DualBatteryTray, the previous preference in `%LOCALAPPDATA%\DualBatteryTray\theme.txt` is imported if the new preference is not present. Exit the old version before starting BattRow. If the file is absent or invalid, White is the default. No registry changes. Alternatively, use `--theme=<key>` with one of: white, mint, arctic-blue, electric-cyan, rose-pink, golden-amber, lime, frosted-mint, cyberpunk, northern-lights. See horizontal-status.txt in the working directory for placement state and coordinates only. 
+| Device | USB receiver | HID interface |
+| --- | --- | --- |
+| Kreo Pegasus Wireless | 248A:FA02 | Usage page 0001, usage 0000, 33-byte input/output reports |
+| AULA F75 | 3554:FA09 | Collection 01, usage page FF02 or FF04, usage 0002, 20-byte input/output reports |
 
-The executable includes the original BattRow keyboard, battery and mouse logo on a rounded dark background, at ten Windows icon resolutions (16–256 pixels). The source artwork and simplified small-size artwork are included in assets/. The taskbar strip artwork remains unchanged.
+The mouse percentage uses the voltage interpolation algorithm from Pegasus Control. Values below 3.2 V are unavailable. The keyboard percentage comes from a checksum-valid device report with on-battery status (0x01); values outside 1–100% and charging/cable responses are rejected.
 
-## Accuracy and scope
-- Pegasus Wireless battery: the original Pegasus Control fine-grained interpolation algorithm (src/research.rs, interpolated_percent), with exactly the same voltage anchors, integer rounding and below-range handling. The horizontal strip displays the percentage with no extra label. This is a voltage-derived estimate rather than a direct measured state-of-charge report. Values below 3.2 V are unavailable rather than extrapolated. The status query uses the known 248A:FA02 2.4 GHz receiver interface and rejects the known wired/receiver-only placeholders and mismatched response/checksum.
-- AULA F75: percentage from the keyboard report, not an estimate. AULA receiver 3554:FA09, USB collection 01, vendor usage page FF02 or FF04, usage 2, 20-byte input/output. The prototype accepts only checksum-valid replies with on-battery status 0x01, no cable/charging readings. Other revisions, especially FA08, are not queried by default. Probe before enabling broader support.
-- The displayed mouse value is voltage-derived and the keyboard value is firmware-reported; neither establishes calibrated capacity. No claim of measuring battery health/degradation.
-- These receiver IDs are shared with some other devices, so the exact physical association must be confirmed on your PC. If more than one candidate of a kind is found, no query is sent for that kind. Do not use on unrelated receivers.
-- Do not run Pegasus Control or the original device utilities during initial tests: they may compete for the same vendor HID responses. No firmware or device configuration writes.
-- See SECURITY-AUDIT.md for the earlier Windows resource-usage measurement and its scope. The native Win32 implementation uses two independent sleeping workers and a message loop in one process, no dependency downloads or runtime frameworks.
+Receiver IDs may be shared by other models. BattRow checks the HID collection before communicating and skips ambiguous receiver matches. Other hardware revisions have not been validated.
 
-## Build and test (Windows x64)
-Requires existing MSVC x64 C++ build tools and Windows SDK (usually already present if you used the Rust MSVC toolchain). The script locates them with vswhere.
+The application sends battery/status request reports to the receivers. These exchanges include USB output reports, but do not change device settings or firmware. Close other utilities that query the same HID collection concurrently.
 
-Extract the ZIP, open PowerShell in this folder and run:
+## Device presence and taskbar placement
+
+Each device is polled independently at a 2.5-second interval, with a retry for the keyboard status request. Two failed polls hide a device; a missing or ambiguous receiver is hidden at the next scan. A valid reply restores the display. BattRow keeps running when neither device is available.
+
+The display uses a layered taskbar child window, with an alternative layered popup when necessary. It locates available space beside the primary taskbar notification area using window geometry and Windows UI Automation. No Explorer code injection or shell file modification is required.
+
+Legacy tray geometry is checked every 250 ms, with a 250 ms stability check. UI Automation placement requires two agreeing scans at a 750 ms interval. The display retains its last safe position during overflow flyouts, repositions as available space changes and hides when no suitable space is available.
+
+## Appearance and local files
+
+The default theme is White. Mint Green uses amber at 21–40% and red at 20% or below; other themes use fixed color palettes.
+
+- `%LOCALAPPDATA%\BattRow\theme.txt`: selected theme, saved atomically. An existing DualBatteryTray theme preference is imported if necessary.
+- `horizontal-status.txt`: local taskbar placement diagnostics in the working directory.
+- `receiver-probe.txt` and `battery-check.txt`: diagnostic reports created only when the corresponding command is requested. Receiver metadata excludes serial numbers and full HID paths.
+
+## Build from source
+
+Install MSVC x64 C++17 build tools and the Windows SDK. From the source directory, run:
+
 ```powershell
 .\build.cmd
 ```
-The script runs protocol unit tests and compiles the Windows icon and version resources before building `build\BattRow.exe`. No installer. This package is source, not a precompiled release: the Windows executable must be built and tested on a Windows PC.
 
-### 1. Confirm receiver identities — no report writes
-Disconnect any device data cables, switch both devices to 2.4 GHz, plug in both receivers, close official utilities/Pegasus Control.
+The build script locates the installed toolchain, runs unit tests and builds `build\BattRow.exe` with the application resources.
+
+## Diagnostics
+
+The following commands use the executable built from source. For the portable distribution, replace `.\build\BattRow.exe` with `.\BattRow.exe`.
+
+**Inspect receiver metadata**
+
 ```powershell
 Start-Process .\build\BattRow.exe -ArgumentList '--probe' -Wait; Get-Content .\receiver-probe.txt
 ```
-With both receivers attached, the expected selected mouse and keyboard count is one each. With just one, only that receiver should have one candidate. This examines only receiver family metadata, not keystrokes or mouse movements. Report excludes serial numbers and full HID paths. If a count is zero for a connected receiver or more than one, stop and send the output for review.
 
-### 2. One read-only status exchange
-If probe matches the connected device(s), wake them by moving the mouse and pressing an ordinary key, then run:
+Connect the intended 2.4 GHz receiver(s) and check that each connected device has exactly one selected candidate. This command does not send battery requests.
+
+**Request battery readings**
+
 ```powershell
 Start-Process .\build\BattRow.exe -ArgumentList '--once' -Wait; Get-Content .\battery-check.txt
 ```
-Compare both levels with previously observed official utility levels (do not run simultaneously). If one is unavailable, send the output; no guessed fallback protocols are used.
 
-### 3. Horizontal strip test
+Wake the devices before running this command. Close competing device utilities first.
+
+**Launch**
+
 ```powershell
 Start-Process .\build\BattRow.exe
 ```
-Both devices should appear directly on the taskbar with percentages to their right. Open and close the Windows caret menu repeatedly, including leaving it open for over ten seconds. The strip should remain visible and return above the taskbar if Explorer changes z-order. Right-click the visible keyboard, mouse or percentage and choose any of the ten themes. Select a non-white theme, exit, relaunch without arguments and confirm the same theme and menu checkmark are restored. Repeat with one of the two-tone themes. Start and stop microphone use, then verify the strip moves toward or away from the caret automatically after the tray stabilizes. Test unplugging and reconnecting each receiver and switching each device off/on. Allow 5–10 seconds; disconnected devices should not have placeholder symbols. If both disappear, the process remains available to rediscover them. Verify Exit removes the strip. If placement fails or the strip disappears unexpectedly, run `Get-Content .\horizontal-status.txt` from the project folder. No tray icons or pinning are used in this version.
 
-### 4. Memory test
-After both strip readings have updated and the tool is idle:
+**Exit when the display is hidden**
+
 ```powershell
-Get-Process BattRow | Select-Object ProcessName,CPU,@{N='WorkingSetMB';E={[math]::Round($_.WorkingSet64/1MB,2)}},@{N='PrivateMB';E={[math]::Round($_.PrivateMemorySize64/1MB,2)}}
+Start-Process .\build\BattRow.exe -ArgumentList '--exit' -Wait
 ```
-Repeat after one minute. CPU is accumulated seconds, not instantaneous utilization. No autostart until hardware validation passes.
 
-## License
-GPL-3.0. See [LICENSE.txt](../LICENSE.txt) and [SOURCES.md](../SOURCES.md).
+**Choose a theme from PowerShell**
+
+```powershell
+Start-Process .\build\BattRow.exe -ArgumentList '--theme=northern-lights'
+```
+
+Supported keys: `white`, `mint`, `arctic-blue`, `electric-cyan`, `rose-pink`, `golden-amber`, `lime`, `frosted-mint`, `cyberpunk`, `northern-lights`.
+
+## Testing and troubleshooting
+
+- Switch each device off and on, or disconnect and reconnect its receiver. Allow several seconds for the battery polling cycle.
+- Open and close the notification area overflow menu and start or stop microphone use. The battery display should remain visible where space permits and follow changes in available taskbar space.
+- Select a theme, exit and reopen BattRow to check preference persistence.
+- If the display disappears unexpectedly, inspect `horizontal-status.txt` in the working directory.
+
+To inspect process resource usage:
+
+```powershell
+Get-Process BattRow | Select-Object ProcessName,CPU,Handles,@{N='Threads';E={$_.Threads.Count}},@{N='RAM_MB';E={[math]::Round($_.WorkingSet64/1MB,2)}},@{N='Private_MB';E={[math]::Round($_.PrivateMemorySize64/1MB,2)}}
+```
+
+Repeat after 60 seconds. CPU is cumulative processor time in seconds, not instantaneous utilization.
+
+See [security and performance tests](SECURITY-AUDIT.md) for recorded results and [source attribution](../SOURCES.md) for protocol references.

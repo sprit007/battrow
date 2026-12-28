@@ -1,13 +1,11 @@
 # Changelog
 
-## 1.0.0 (release candidate)
+## 1.0.0
 
-First stable release preparation: native Windows x64 taskbar battery monitoring for Kreo Pegasus Wireless and AULA F75 over their supported 2.4 GHz receivers.
+- Battery monitoring for Kreo Pegasus Wireless and AULA F75 over 2.4 GHz USB receivers.
+- Horizontal taskbar display with individual device icons and percentages.
+- Automatic device detection and taskbar repositioning.
+- Ten appearance themes with persistent preferences.
+- Portable Windows x64 executable.
 
-- Independent automatic device presence detection and horizontal battery display.
-- Ten appearance themes with persisted preferences.
-- Dynamic taskbar alignment and reliable right-click menu.
-- Original BattRow keyboard, battery and mouse logo with a dark rounded background, multi-resolution executable icon and matching README artwork.
-- Security review, source attribution, GPL-3.0 license and portable packaging instructions.
-
-Based on the tested v0.11.4 implementation; no changes to runtime application source.
+The application code is based on v0.11.4. The v1.0.0 executable includes updated application icon and version resources.
