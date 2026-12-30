@@ -91,14 +91,16 @@ See the [technical documentation](docs/TECHNICAL.md) for troubleshooting.
 
 ## License
 
-GPL-3.0-only. See [LICENSE.txt](LICENSE.txt).
+Copyright © 2026 sprit007 (original BattRow contributions).
+
+BattRow is licensed under [GNU GPL version 3 only](LICENSE.txt) (GPL-3.0-only).
+
+See [source attribution](SOURCES.md) for upstream contributions and licensing information. Source code and SHA-256 checksums are available alongside the portable package on the [release page](https://github.com/sprit007/battrow/releases).
 
 ## Acknowledgements
 
 Special thanks to [krisgfx9 and contributors](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) for the AULA battery protocol implementation and taskbar placement inspiration.
 
 BattRow also builds upon my earlier project, [Pegasus Control](https://github.com/sprit007/pegasus-control), for Kreo Pegasus Wireless battery monitoring.
-
-See [source attribution](SOURCES.md) for details.
 
 BattRow is an independent project and is not affiliated with Kreo or AULA.
