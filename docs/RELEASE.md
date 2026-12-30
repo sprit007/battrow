@@ -13,6 +13,6 @@
 - Windows build and automated GitHub Actions checks passed.
 - The final executable's limited personal-information pattern scan found no matches.
 - Executable and portable archive scan results and checksums are recorded in [SECURITY-AUDIT.md](SECURITY-AUDIT.md).
-- Microsoft Defender review is pending. The portable binary has not been publicly released.
+- Microsoft completed its review and removed the detection. VirusTotal reanalysis on December 30, 2026: executable 0/68, portable ZIP 0/67.
 
 Preserve the exact scanned artifacts and their recorded checksums. Documentation-only repository changes do not require a new executable build.

@@ -69,10 +69,10 @@ The ASCII and UTF-16 binary pattern scan of the final executable found no matche
 
 | VirusTotal report | Result observed |
 | --- | --- |
-| [Executable](https://www.virustotal.com/gui/file/4f9ef485f62f04d86928a5ce3adf68ec3a65474751b76b72a0fed78d3ef4efa2) | 1/70; Microsoft Defender reported `Program:Win32/Wacapew.C!ml`. |
-| [Archive](https://www.virustotal.com/gui/file/de22988b53e01d03e81d293e8909eaa8a684c396f6e86bef248b7dc85cf52176) | 0/66 for the archive itself. |
-| [Archive relations](https://www.virustotal.com/gui/file/de22988b53e01d03e81d293e8909eaa8a684c396f6e86bef248b7dc85cf52176/relations) | Bundled BattRow.exe has the same hash and 1/70 result; this is the same underlying detection. |
+| [Executable](https://www.virustotal.com/gui/file/4f9ef485f62f04d86928a5ce3adf68ec3a65474751b76b72a0fed78d3ef4efa2) | 0/68 on December 30, 2026. Initial result: 1/70 (`Program:Win32/Wacapew.C!ml`), subsequently removed by Microsoft. |
+| [Archive](https://www.virustotal.com/gui/file/de22988b53e01d03e81d293e8909eaa8a684c396f6e86bef248b7dc85cf52176) | 0/67 on December 30, 2026. Initial result: 0/66. |
+| [Archive relations](https://www.virustotal.com/gui/file/de22988b53e01d03e81d293e8909eaa8a684c396f6e86bef248b7dc85cf52176/relations) | The bundled executable has the same SHA-256 as the executable report above. |
 
-A suspected false-positive submission was sent to Microsoft on December 28, 2026. The final determination is pending. Public binary release is pending review. The detection has not been confirmed as a false positive.
+A false-positive submission was sent to Microsoft on December 28, 2026. Microsoft determined that the submitted files did not meet its malware or potentially unwanted application criteria and removed the detection. VirusTotal reanalysis on December 30, 2026 confirmed zero detections for both artifacts. These results are a snapshot, not an absolute guarantee of security.
 
 The checksums and scan results above identify the exact artifacts tested. Antivirus results may change over time.

@@ -60,7 +60,7 @@ BattRow uses local USB communication to retrieve battery information. It does no
 - [VirusTotal — portable ZIP](https://www.virustotal.com/gui/file/de22988b53e01d03e81d293e8909eaa8a684c396f6e86bef248b7dc85cf52176)
 - [Security and performance tests](docs/SECURITY-AUDIT.md)
 
-Microsoft Defender flagged the executable in the initial VirusTotal scan. A review is pending. The portable binary will not be published until the detection has been reviewed.
+Microsoft reviewed the initial false positive and removed the detection. On December 30, 2026, VirusTotal reported 0/68 detections for the executable and 0/67 for the portable ZIP.
 
 ## Compatibility
 
