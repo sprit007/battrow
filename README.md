@@ -59,7 +59,7 @@ BattRow uses local USB communication to retrieve battery information. It does no
 | File | VirusTotal detections |
 | --- | --- |
 | [BattRow.exe](https://www.virustotal.com/gui/file/4f9ef485f62f04d86928a5ce3adf68ec3a65474751b76b72a0fed78d3ef4efa2) | **0/68** |
-| [Portable ZIP](https://www.virustotal.com/gui/file/de22988b53e01d03e81d293e8909eaa8a684c396f6e86bef248b7dc85cf52176) | **0/67** |
+| [Portable ZIP](https://www.virustotal.com/gui/file/4a5cff298bbc3249544370434c19d3666f2dd7bac906adf6a3783403494044c5) | **0/68** |
 
 Results as of December 30, 2026. Microsoft removed its initial false-positive detection.
 
